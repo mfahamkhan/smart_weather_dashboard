@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AtmosDash</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="layout">
+
+    
+    <aside class="sidebar">
+      <a class="brand" href="/"><span class="brand-icon" aria-hidden="true">⛅</span> AtmosDash</a>
+      <nav aria-label="Main navigation">
+        <a class="nav-item active" href="#dashboard" data-nav="dashboard" aria-current="page"><span aria-hidden="true">🏠</span> Dashboard</a>
+        <a class="nav-item" href="#locations" data-nav="locations"><span aria-hidden="true">📍</span> Locations</a>
+        <a class="nav-item" href="#analytics" data-nav="analytics"><span aria-hidden="true">📈</span> Analytics</a>
+        <a class="nav-item" href="#settings" data-nav="settings"><span aria-hidden="true">⚙️</span> Settings</a>
+      </nav>
+    </aside>
+
+    <main class="main">
+      
+      <form class="search" id="search-form" action="/" method="GET" role="search">
+        <div class="search-field">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="16.5" y1="16.5" x2="21" y2="21"></line>
+          </svg>
+          <input
+            type="text"
+            id="city-input"
+            name="city"
+            placeholder="Search for a city..."
+            value="<%= city %>"
+            aria-label="City name"
+            aria-describedby="search-msg"
+            autocomplete="off"
+            autofocus
+          >
+        </div>
+        <button type="submit" class="btn" id="search-btn"><span class="btn-label">Search</span></button>
+      </form>
+      <p class="field-msg" id="search-msg" role="alert" hidden>Please enter a city name.</p>
+
+      <!-- DASHBOARD -->
+      <section id="view-dashboard" class="view" aria-label="Dashboard">
+        <% if (error) { %>
+          <p class="error" role="alert"><%= error %></p>
+        <% } %>
+
+        <% if (weather) { %>
+          
+          <section
+            class="current"
+            id="current-weather"
+            data-weather="<%= JSON.stringify({
+              city: weather.city,
+              country: weather.country,
+              condition: weather.condition,
+              temp: weather.temp,
+              humidity: weather.humidity,
+              windSpeed: weather.windSpeed
+            }) %>"
+          >
+            <div>
+              <h2>📍 <%= weather.city %>, <%= weather.country %></h2>
+              <!-- Local time of the city; ui.js keeps it ticking -->
+              <p class="time">🕒 <span id="clock" data-offset="<%= weather.timezone %>"></span></p>
+              <p class="temp" data-temp="<%= weather.temp %>"><%= weather.temp %>°C</p>
+              <p class="description"><%= weather.description %></p>
+              <p class="feels">Feels like <span data-temp="<%= weather.feelsLike %>"><%= weather.feelsLike %>°C</span></p>
+            </div>
+            <img
+              src="https://openweathermap.org/img/wn/<%= weather.icon %>@4x.png"
+              alt="<%= weather.condition %>"
+              width="160" height="160"
+            >
+          </section>
+
+          <section class="cards">
+            <div class="card">
+              <span class="card-icon" aria-hidden="true">🌡️</span>
+              <h3>Feels like</h3>
+              <p data-temp="<%= weather.feelsLike %>"><%= weather.feelsLike %>°C</p>
+            </div>
+            <div class="card">
+              <span class="card-icon" aria-hidden="true">💧</span>
+              <h3>Humidity</h3>
+              <p><%= weather.humidity %>%</p>
+            </div>
+            <div class="card">
+              <span class="card-icon" aria-hidden="true">🌬️</span>
+              <h3>Wind speed</h3>
+              <p><%= weather.windSpeed %> m/s</p>
+            </div>
+            <div class="card">
+              <span class="card-icon" aria-hidden="true">👁️</span>
+              <h3>Visibility</h3>
+              <p><%= weather.visibility !== null ? weather.visibility + ' km' : 'N/A' %></p>
+            </div>
+            <div class="card">
+              <span class="card-icon" aria-hidden="true">🧭</span>
+              <h3>Pressure</h3>
+              <p><%= weather.pressure %> hPa</p>
+            </div>
+          </section>
+        <% } else if (!error) { %>
+          <p class="hint">Search for a city to see its current weather.</p>
+        <% } %>
+      </section>
+
+      
+      <section id="view-locations" class="view panel" aria-labelledby="locations-title" hidden>
+        <h2 id="locations-title">Locations</h2>
+        <p class="hint" id="locations-empty">No searches yet. Search for a city and it will appear here.</p>
+        <ul class="location-list" id="locations-list"></ul>
+        <button type="button" class="btn btn-secondary" id="clear-history" hidden>Clear history</button>
+      </section>
+
+      
+      <section id="view-analytics" class="view panel" aria-labelledby="analytics-title" hidden>
+        <h2 id="analytics-title">Analytics</h2>
+        <div id="analytics-content"></div>
+      </section>
+
+      
+      <section id="view-settings" class="view panel" aria-labelledby="settings-title" hidden>
+        <h2 id="settings-title">Settings</h2>
+        <fieldset class="setting">
+          <legend>Temperature unit</legend>
+          <label class="radio"><input type="radio" name="unit" value="C"> Celsius (°C)</label>
+          <label class="radio"><input type="radio" name="unit" value="F"> Fahrenheit (°F)</label>
+        </fieldset>
+        <p class="hint" id="unit-status" role="status"></p>
+      </section>
+    </main>
+  </div>
+
+  <script src="/js/ui.js"></script>
+</body>
+</html>
